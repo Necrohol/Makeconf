@@ -1,5 +1,5 @@
 # This is config.toml  for makeconf 
-title = "TOML Example" # This is an inline comment
+title = "makeconf Tool config" # This is an inline comment
 ### note this tool targets active user systems
 ### but ie github.com  my etc-portage..  
 # reuse on Arm64 riscv64 etc... 
