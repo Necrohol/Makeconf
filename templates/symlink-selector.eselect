@@ -1,0 +1,114 @@
+# -*- mode: shell-script; -*-
+# Distributed under the terms of the GNU General Public License v2
+#
+# Skeleton eselect module: manage ONE symlink that points at one of N
+# candidate files.  Copy to <name>.eselect and edit only the CONFIG block.
+# Install as /usr/share/eselect/modules/<name>.eselect
+
+DESCRIPTION="Manage the ${LINK_PATH:-/usr/bin/example} symlink"
+MAINTAINER="you@example.org"
+VERSION="0.1"
+
+###### CONFIG - the only part you normally edit ######################
+# Paths as seen INSIDE the root (no EROOT prefix); EROOT is added on use,
+# so the module also works with ROOT=/mnt/gentoo and in chroots.
+LINK_PATH="/usr/bin/example"             # the symlink we manage
+CAND_DIR="/usr/lib/example/candidates"   # directory holding candidates
+CAND_GLOB="*"                            # which entries count as candidates
+######################################################################
+
+# Candidate names, sorted (shortest/"best" first is up to your naming)
+find_targets() {
+	local f
+	for f in "${EROOT%/}${CAND_DIR}"/${CAND_GLOB}; do
+		[[ -e ${f} ]] && basename "${f}"
+	done | sort
+}
+
+# Name of the currently selected candidate, empty if unset/dangling.
+# Uses readlink, not -e on the link: the link target is absolute *inside*
+# the root, so it only resolves from the host when EROOT is /.
+current_target() {
+	local link="${EROOT%/}${LINK_PATH}" t
+	[[ -L ${link} ]] || return 1
+	t=$(basename "$(readlink "${link}")")
+	[[ -e ${EROOT%/}${CAND_DIR}/${t} ]] || return 1
+	echo "${t}"
+}
+
+# Atomic replace: build link under a temp name, then rename over the old one
+set_symlink() {
+	local target=${1} link="${EROOT%/}${LINK_PATH}"
+	[[ -e ${EROOT%/}${CAND_DIR}/${target} ]] \
+		|| die -q "No such candidate: ${target}"
+	mkdir -p "$(dirname "${link}")" || die -q "Cannot create ${link%/*}"
+	ln -s "${CAND_DIR}/${target}" "${link}.new.$$" \
+		|| die -q "Cannot create temporary link"
+	mv -Tf "${link}.new.$$" "${link}" \
+		|| { rm -f "${link}.new.$$"; die -q "Cannot replace ${link}"; }
+}
+
+remove_symlink() {
+	rm -f "${EROOT%/}${LINK_PATH}" || die -q "Cannot remove ${LINK_PATH}"
+}
+
+### list action ###
+describe_list() {
+	echo "List available candidates for ${LINK_PATH}"
+}
+
+do_list() {
+	local i cur targets=( $(find_targets) )
+	cur=$(current_target)
+	write_list_start "Available candidates for ${LINK_PATH}:"
+	for (( i = 0; i < ${#targets[@]}; i++ )); do
+		[[ ${targets[i]} == "${cur}" ]] \
+			&& targets[i]=$(highlight_marker "${targets[i]}")
+	done
+	write_numbered_list -m "(none found)" "${targets[@]}"
+}
+
+### show action ###
+describe_show() {
+	echo "Show the current selection"
+}
+
+do_show() {
+	current_target || { echo "(unset)"; return 1; }
+}
+
+### set action ###
+describe_set() {
+	echo "Select the candidate ${LINK_PATH} points to"
+}
+
+describe_set_parameters() {
+	echo "<target>"
+}
+
+describe_set_options() {
+	echo "target : Target name or number (from 'list' action)"
+}
+
+do_set() {
+	[[ -z ${1} ]] && die -q "You didn't tell me what to set the symlink to"
+	local targets=( $(find_targets) ) target=${1}
+	if is_number "${target}"; then
+		(( target >= 1 && target <= ${#targets[@]} )) \
+			|| die -q "Number out of range: ${1}"
+		target=${targets[target-1]}
+	fi
+	set_symlink "${target}"
+}
+
+### update action ###
+describe_update() {
+	echo "Select the first candidate if nothing valid is selected"
+}
+
+do_update() {
+	current_target >/dev/null && return 0
+	local targets=( $(find_targets) )
+	[[ ${#targets[@]} -gt 0 ]] || die -q "No candidates available"
+	set_symlink "${targets[0]}"
+}
