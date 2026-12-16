@@ -1,0 +1,88 @@
+# This is config.toml  for makeconf 
+title = "TOML Example" # This is an inline comment
+### note this tool targets active user systems
+### but ie github.com  my etc-portage..  
+# reuse on Arm64 riscv64 etc... 
+### yes we know that Amd64 vs other Arch$ # platforms are no go... but 
+## proposal  git branch Amd64,  arm64... conf drift more a pia... 
+
+[*] /etc/portage/.git detection 
+[*] True ### automatically add commits 
+[%] Fales ### Etc portage is standard without git protection 
+### /etc/make.conf.d/$arch/$/folders
+
+# * set to active status 
+# % inactive status 
+
+[*] enforce CPUs with uname ### true...
+### emerge crossdev wrappers to /media,  /mnt/rpi5-gentoo are a separate matter 
+### this is a base platform SAFETY FEATURE... 
+
+[*] Amd64 # active config
+[%] Arm64 # 
+[%] Ricv64 ### 
+### etc $ arch
+
+### vanilla-make.conf this is your gentoo vanilla make.conf 
+### vanilla-clang-make.conf gentoo vanilla clang flavored make.conf 
+
+[*] read-only  # rrr 
+### if nothing else , its a working make.conf
+
+[%] vanilla-make.conf 
+[%] vanilla-clang-make.conf
+
+#### it is assumed you will cp make.conf and tweaking it to your ❤️ heats desire...
+
+### once upon a time 🕙 The kitchen sink make.conf  USE=" 'everything' " like sabayon linux even gentoo was popular with categories arrays etc... 
+### then if conflicting,  package.use item..  to block 
+### Dyslexicia , Murphys laws ⚖️ , lack of Caffeine ☕️ , 👁 🧐 Eyesight getting worse 🥸👓
+
+### pick your reasons for blame ... 
+
+### You Will Inevitably FUBAR YOUR MAKE.CONF up... and spend fruitless minutes,  hours trying to unbork... it... 
+#why not containerized a few and just symlink
+# it... you can clean up your experimental
+# or test copies when time ⏲️  permits
+
+### /etc/make.conf.d/$arch/production
+[*] production ### /etc/make.conf.d/$arch/production/make.conf # or versions... 
+[%] editing true
+[*] editing false ## protect me 🚓👮‍♂️ 
+
+### /etc/make.conf.d/$arch/$/testing 
+## cp production/make.conf here as templates 
+
+### /etc/make.conf.d/$arch/experimental
+cp production/make.conf here as templates
+### TEST something newer here
+
+/etc/make.conf.d/$arch/$/$folders
+#### note uname -a  enforcement 
+### gentoo on more than one machine 
+[*] mach. true # $ Active 
+[%] mach. false ## only one machine on Gentoo 
+#### k.i.s.s 💋  keep it simple stupid 
+### Add machine name 
+[*] Workstation #desc. ### Ryzen_AM4
+[Ryzen_AM4] ##  
+[%] Laptop # 💻  ### Switch to i7/i9 flavored make.conf/s 
+[I7-laptop]
+#####
+[%] server platforms ### blades etc.. 
+###
+[%] Arm64-server-platforms # or  higher end development kits 
+### embedded systems 
+### templates here... 
+
+[%] RPI4 ## GenPi64 
+#
+[%] RPI5  ## GenPi64
+#
+[%] Odroid ####
+#
+[%] Orangepi5 ### 🍊 Orangepi 
+#
+[%] Orangepi angepi6 ### 🍊 Orangepi 5 
+#
+[%] Orangepi6 ### 🍊 Orangepi 6 
